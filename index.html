@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reality Capture 360° — Fotogrametria Híbrida, Nitidez Laplaciana &amp; BIM/MCP | Tiago Rodrigues</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #ffffff; --surface: #f7f7f8; --ink: #0a0a0a; --ink2: #1f2937;
+      --muted: #5b6472; --line: #e4e6ea; --crimson: #e13b47;
+      --crimson-soft: rgba(225, 59, 71, 0.08); --green: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--ink); line-height: 1.5; font-size: 14px; -webkit-font-smoothing: antialiased;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .top-stripe { display: flex; height: 4px; width: 100%; }
+    .top-stripe-dark { flex: 0 0 78%; background: var(--ink); }
+    .top-stripe-red { flex: 1; background: var(--crimson); }
+    .topbar {
+      position: sticky; top: 0; z-index: 60; background: rgba(255,255,255,0.96);
+      backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); padding: 12px 24px;
+    }
+    .topbar-inner { max-width: 1180px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand-bar { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--ink); }
+    .brand-name { font-size: 0.9rem; font-weight: 900; letter-spacing: -0.02em; text-transform: uppercase; }
+    .brand-sep { width: 1px; height: 18px; background: var(--line); }
+    .brand-portal { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--crimson); }
+    .nav-links { display: flex; gap: 10px; align-items: center; }
+    .nav-links a { color: var(--ink2); text-decoration: none; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; padding: 5px 8px; border-bottom: 2px solid transparent; }
+    .nav-links a:hover { color: var(--crimson); border-bottom-color: var(--crimson); }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 28px 24px 72px; }
+    header.hero { padding-bottom: 24px; border-bottom: 2px solid var(--ink); margin-bottom: 26px; }
+    .eyebrow { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--crimson); margin-bottom: 10px; display: flex; align-items: center; gap: 10px; }
+    .eyebrow::before { content: ""; display: inline-block; width: 20px; height: 2px; background: var(--crimson); }
+    .hero h1 { margin: 0; font-size: clamp(1.75rem, 3.6vw, 2.6rem); font-weight: 900; line-height: 1.0; letter-spacing: -0.035em; text-transform: uppercase; }
+    .hero h1 .accent { color: var(--crimson); }
+    .hero-sub { margin: 12px 0 0; max-width: 840px; color: var(--muted); font-size: 0.94rem; }
+
+    .tabs { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; }
+    .tab-btn { background: var(--surface); color: var(--ink); border: 1px solid var(--line); padding: 10px 16px; font-size: 0.73rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; cursor: pointer; }
+    .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); border-bottom: 3px solid var(--crimson); }
+
+    .panel { border: 1px solid var(--line); background: #fff; margin-bottom: 20px; }
+    .panel-head { padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .panel-title { font-size: 0.74rem; font-weight: 900; letter-spacing: 0.12em; text-transform: uppercase; margin: 0; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.45fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+    canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); background: #0f172a; }
+
+    .ctrl-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; padding: 14px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    .ctrl label { display: block; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 5px; }
+    .ctrl input, .ctrl select { width: 100%; padding: 8px 10px; border: 1px solid var(--line); background: #fff; font-family: inherit; font-weight: 600; color: var(--ink); }
+
+    .btn-ink { background: var(--ink); color: #fff; border: 1px solid var(--ink); padding: 9px 14px; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.09em; text-transform: uppercase; cursor: pointer; }
+    .btn-ink:hover { background: var(--crimson); border-color: var(--crimson); }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--ink); padding: 8px 12px; font-size: 0.71rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer; }
+    .btn-outline:hover { color: var(--crimson); border-color: var(--crimson); }
+
+    .kpi-card { border: 1px solid var(--line); padding: 14px; border-left: 3px solid var(--ink); margin-bottom: 12px; }
+    .kpi-card.accent { border-left-color: var(--crimson); }
+    .badge { display: inline-block; padding: 3px 8px; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; border: 1px solid var(--line); }
+    .badge.ok { background: #f0fdf4; color: var(--green); border-color: #bbf7d0; }
+    .badge.rej { background: var(--crimson-soft); color: var(--crimson); border-color: var(--crimson); }
+    .chk-row { display: flex; align-items: flex-start; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .chk-row:hover { background: var(--surface); }
+    .hidden { display: none !important; }
+    footer { margin-top: 48px; border-top: 2px solid var(--ink); padding-top: 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="top-stripe"><div class="top-stripe-dark"></div><div class="top-stripe-red"></div></div>
+  <nav class="topbar">
+    <div class="topbar-inner">
+      <a href="https://tiagojoaor.github.io/" class="brand-bar">
+        <span class="brand-name">Tiago Rodrigues</span>
+        <span class="brand-sep"></span>
+        <span class="brand-portal">Reality Capture 360° · BIM &amp; MCP</span>
+      </a>
+      <div class="nav-links">
+        <a href="https://tiagojoaor.github.io/">← Portfólio</a>
+        <a href="https://github.com/TiagoJoaoR/reality-capture-360" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <header class="hero">
+      <div class="eyebrow">3D, Fotogrametria Híbrida &amp; Engenharia Reversa · Drone + Câmara 360° → RealityScan → Revit/Rhino MCP</div>
+      <h1>Engenharia Reversa &amp; <span class="accent">Reality Capture 360°</span></h1>
+      <p class="hero-sub">
+        Estação interativa de preparação fotogramétrica: teste no navegador o <strong>filtro de nitidez por Variância do Laplaciano</strong> (deteção de <em>motion blur</em> em frames equiretangulares 2:1), gere e descarregue a <strong>máscara PNG do operador nadir</strong> para o RealityScan/Metashape e dimensione levantamentos híbridos Drone + 360°.
+      </p>
+      <div class="tabs">
+        <button class="tab-btn active" id="btn-tab-frame" onclick="setTab('frame')">01 · Avaliador de Nitidez &amp; Máscara 360°</button>
+        <button class="tab-btn" id="btn-tab-calc" onclick="setTab('calc')">02 · Calculadora de Missão (GSD &amp; Frames)</button>
+        <button class="tab-btn" id="btn-tab-flow" onclick="setTab('flow')">03 · Checklist de Campo &amp; Pipeline MCP</button>
+      </div>
+    </header>
+
+    <!-- TAB 1: LAPLACIAN SHARPNESS & NADIR MASK -->
+    <section id="tab-frame">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Frame Equiretangular 360° (2:1) · Filtro Laplaciano &amp; Máscara Nadir</h2>
+            <div style="display:flex;gap:6px">
+              <input type="file" id="img360-input" accept="image/*" style="display:none" onchange="handleUser360(event)" />
+              <button class="btn-outline" style="padding:5px 10px;font-size:0.67rem" onclick="document.getElementById('img360-input').click()">Carregar Frame 360°…</button>
+              <button class="btn-outline" style="padding:5px 10px;font-size:0.67rem" onclick="USER_IMG=null; render360()">Estrutura Demo</button>
+            </div>
+          </div>
+          <div class="ctrl-bar">
+            <div class="ctrl">
+              <label>Simular Motion Blur: <strong id="blur-lbl" style="color:var(--ink)">0 px</strong></label>
+              <input type="range" id="blur-slider" min="0" max="8" step="1" value="0" oninput="render360()" style="accent-color:var(--crimson)" />
+            </div>
+            <div class="ctrl">
+              <label>Máscara Nadir Operador: <strong id="mask-lbl" style="color:var(--ink)">18%</strong></label>
+              <input type="range" id="mask-slider" min="0" max="35" step="1" value="18" oninput="render360()" style="accent-color:var(--crimson)" />
+            </div>
+            <div class="ctrl">
+              <label>Limiar Mínimo Laplaciano: <strong id="min-lbl" style="color:var(--ink)">120</strong></label>
+              <input type="range" id="min-slider" min="30" max="350" step="10" value="120" oninput="render360()" style="accent-color:var(--crimson)" />
+            </div>
+          </div>
+          <div style="padding:14px">
+            <canvas id="c360" width="900" height="450"></canvas>
+          </div>
+        </div>
+
+        <div class="panel" style="padding:16px">
+          <h2 class="panel-title" style="margin-bottom:14px">Diagnóstico do Keyframe &amp; Exportação</h2>
+          <div class="kpi-card accent tabular">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:var(--muted)">Score Nitidez (Var. Laplaciano)</span>
+              <span id="frame-status" class="badge ok">APROVADO</span>
+            </div>
+            <div style="font-size:1.7rem;font-weight:900;margin-top:4px" id="lap-score">0.0</div>
+            <div style="font-size:0.76rem;color:var(--muted)" id="lap-note">Calculado apenas na região útil (acima da máscara nadir).</div>
+          </div>
+          <div class="kpi-card tabular">
+            <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:var(--muted)">Geometria da Máscara RealityScan</div>
+            <div style="font-size:1.05rem;font-weight:800;margin-top:4px" id="mask-geom">Faixa inferior 18% oculta</div>
+            <div style="font-size:0.76rem;color:var(--muted);margin-top:2px">Branco (`#FFFFFF`) = reconstruir 3D · Preto (`#000000`) = ignorar operador/tripé.</div>
+          </div>
+          <button class="btn-ink" style="width:100%;margin-top:6px;padding:12px" onclick="downloadMaskPng()">
+            Descarregar mascara_operador.png (5760×2880 / 2:1) ↓
+          </button>
+          <p style="font-size:0.77rem;color:var(--muted);margin:14px 0 0;line-height:1.55">
+            <strong>Como funciona em produção (<code>extrair_frames_360.py</code>):</strong> o script divide o vídeo 360° (8K) em janelas temporais (ex.: a cada 2,0 s) e escolhe automaticamente dentro de cada janela o frame com maior variância do filtro Laplaciano ($3\times 3$), descartando passos tremidos.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MISSION CALCULATOR -->
+    <section id="tab-calc" class="hidden">
+      <div class="panel">
+        <div class="panel-head"><h2 class="panel-title">Dimensionamento de Levantamento Híbrido (Drone Aéreo + Caminhada 360° Terrestre)</h2></div>
+        <div class="ctrl-bar">
+          <div class="ctrl">
+            <label>Altura / Distância Drone ao Alvo (m)</label>
+            <input type="number" id="c-alt" value="18" min="3" max="120" oninput="calcMission()" />
+          </div>
+          <div class="ctrl">
+            <label>Resolução Vídeo 360° Terrestre</label>
+            <select id="c-res" onchange="calcMission()">
+              <option value="7680x3840">8K Equiretangular (7680 × 3840)</option>
+              <option value="5760x2880">5.7K Equiretangular (5760 × 2880)</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label>Duração Útil da Caminhada 360° (min)</label>
+            <input type="number" id="c-dur" value="15" min="1" max="90" oninput="calcMission()" />
+          </div>
+          <div class="ctrl">
+            <label>Intervalo entre Keyframes (seg)</label>
+            <input type="number" id="c-int" value="2.0" min="0.5" max="10" step="0.5" oninput="calcMission()" />
+          </div>
+        </div>
+        <div id="mission-out" style="padding:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CHECKLIST & MCP PIPELINE -->
+    <section id="tab-flow" class="hidden">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Checklist Operacional de Campo (Persistente)</h2>
+            <span class="badge ok" id="chk-prog">0 / 7</span>
+          </div>
+          <div id="chk-list"></div>
+        </div>
+        <div class="panel" style="padding:18px">
+          <h2 class="panel-title" style="margin-bottom:12px">Arquitetura de Engenharia Reversa → BIM / MCP</h2>
+          <div style="border-left:2px solid var(--crimson);padding-left:14px;margin-bottom:14px">
+            <div style="font-size:0.7rem;font-weight:800;color:var(--crimson);text-transform:uppercase">Etapa 01 · Captura Híbrida</div>
+            <div style="font-weight:800">Malha Cruzada Aérea (DJI) + Caminhada Terrestre 360° (8K)</div>
+            <div style="font-size:0.8rem;color:var(--muted)">Garante cobertura simultânea de coberturas, nós metálicos inferiores e cotas de referência medidas a laser em campo.</div>
+          </div>
+          <div style="border-left:2px solid var(--ink);padding-left:14px;margin-bottom:14px">
+            <div style="font-size:0.7rem;font-weight:800;color:var(--muted);text-transform:uppercase">Etapa 02 · Curadoria Python</div>
+            <div style="font-weight:800">FFmpeg + OpenCV Sharpness Selector + Máscara Nadir</div>
+            <div style="font-size:0.8rem;color:var(--muted)">Reduz dezenas de milhares de frames de vídeo apenas aos keyframes mais nítidos sem presença do operador.</div>
+          </div>
+          <div style="border-left:2px solid var(--ink);padding-left:14px;margin-bottom:14px">
+            <div style="font-size:0.7rem;font-weight:800;color:var(--muted);text-transform:uppercase">Etapa 03 · Alinhamento &amp; Nuvem Densa</div>
+            <div style="font-weight:800">RealityScan → CloudCompare → Autodesk ReCap (<code>.e57</code> / <code>.rcp</code>)</div>
+            <div style="font-size:0.8rem;color:var(--muted)">Escala métrica validada por distâncias reais de controlo (*Define Distance* com erro sub-centimétrico).</div>
+          </div>
+          <div style="border-left:2px solid var(--crimson);padding-left:14px">
+            <div style="font-size:0.7rem;font-weight:800;color:var(--crimson);text-transform:uppercase">Etapa 04 · Modelação Paramétrica Assistida por MCP</div>
+            <div style="font-weight:800">Agentes IA via Model Context Protocol → Revit, Rhino &amp; Grasshopper</div>
+            <div style="font-size:0.8rem;color:var(--muted)">Geração assistida de grelhas estruturais, pórticos metálicos, perfis IPE/HEB e famílias paramétricas sobre os eixos extraídos da nuvem de pontos.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div><strong>Reality Capture 360°</strong> · Python + FFmpeg + OpenCV + RealityScan + Modelação BIM/Paramétrica via MCP.</div>
+      <div style="display:flex;gap:16px">
+        <a href="https://tiagojoaor.github.io/" style="color:var(--ink);font-weight:700;text-decoration:none">tiagojoaor.github.io</a>
+        <a href="https://github.com/TiagoJoaoR/reality-capture-360" target="_blank" rel="noopener" style="color:var(--ink);font-weight:700;text-decoration:none">GitHub ↗</a>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    let USER_IMG = null;
+    const CHECKS = [
+      "Medir 3 distâncias reais entre pilares/arestas fixas com fita ou distanciómetro laser (escala RealityScan).",
+      "Configurar câmara 360° em 8K / 5.7K com obturador rápido (>= 1/250 s) para minimizar arrastamento em caminhada.",
+      "Executar circuito fechado em anel à volta da estrutura mantendo distância uniforme aos alinhamentos de pilares.",
+      "Executar voo de drone em malha dupla oblíqua (-45°) + órbita baixa (-25°) para ligar cobertura aos pilares.",
+      "Extrair keyframes nítidos e mascara_operador.png com extrair_frames_360.py.",
+      "Alinhar fotos aéreas + frames 360° (câmara Spherical) no RealityScan e validar erro nas barras de escala.",
+      "Limpar ruído envolvente no CloudCompare e exportar .e57 / .rcp para modelação em Revit / Rhino."
+    ];
+    let CHK_STATE = JSON.parse(localStorage.getItem("rc360_chk") || "[]");
+
+    function setTab(id) {
+      ["frame", "calc", "flow"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== id);
+        document.getElementById("btn-tab-" + t).classList.toggle("active", t === id);
+      });
+      if (id === "calc") calcMission();
+      if (id === "flow") renderChecklist();
+    }
+
+    function handleUser360(ev) {
+      const f = ev.target.files[0];
+      if (!f) return;
+      const img = new Image();
+      img.onload = () => { USER_IMG = img; render360(); };
+      img.src = URL.createObjectURL(f);
+    }
+
+    function drawSteelStructure360(ctx, w, h) {
+      const sky = ctx.createLinearGradient(0, 0, 0, h * 0.55);
+      sky.addColorStop(0, "#1e3a8a"); sky.addColorStop(1, "#bae6fd");
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, w, h * 0.55);
+      ctx.fillStyle = "#cbd5e1"; ctx.fillRect(0, h * 0.55, w, h * 0.45);
+
+      // Equirectangular curved steel trusses & columns
+      ctx.strokeStyle = "#1e293b"; ctx.lineWidth = 5;
+      for (let x = 90; x <= w - 90; x += 145) {
+        ctx.beginPath(); ctx.moveTo(x, h * 0.78); ctx.lineTo(x, h * 0.24); ctx.stroke();
+        // Base plate
+        ctx.fillStyle = "#0f172a"; ctx.fillRect(x - 12, h * 0.77, 24, 8);
+      }
+      // Curved longitudinal purlins (equirectangular distortion simulation)
+      ctx.lineWidth = 4; ctx.strokeStyle = "#334155";
+      [0.24, 0.30, 0.36].forEach(yf => {
+        ctx.beginPath();
+        for (let x = 40; x <= w - 40; x += 10) {
+          const nx = (x / w) * 2 - 1;
+          const y = h * yf + Math.pow(nx, 2) * 38;
+          if (x === 40) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      });
+      // Bracing diagonals
+      ctx.lineWidth = 2; ctx.strokeStyle = "#e13b47";
+      for (let x = 90; x < w - 180; x += 145) {
+        ctx.beginPath(); ctx.moveTo(x, h * 0.28); ctx.lineTo(x + 145, h * 0.52); ctx.stroke();
+      }
+      // Simulated nadir operator silhouette at bottom center
+      ctx.fillStyle = "#374151";
+      ctx.beginPath(); ctx.arc(w / 2, h * 0.94, 52, 0, Math.PI * 2); ctx.fill();
+    }
+
+    function computeLaplacianVariance(ctx, w, usefulH) {
+      const img = ctx.getImageData(0, 0, w, usefulH).data;
+      const gray = new Float32Array(w * usefulH);
+      for (let i = 0, p = 0; p < gray.length; p++, i += 4) {
+        gray[p] = 0.299 * img[i] + 0.587 * img[i + 1] + 0.114 * img[i + 2];
+      }
+      let sum = 0, sumSq = 0, cnt = 0;
+      for (let y = 1; y < usefulH - 1; y += 2) {
+        for (let x = 1; x < w - 1; x += 2) {
+          const c = gray[y * w + x];
+          const lap = gray[(y - 1) * w + x] + gray[(y + 1) * w + x] + gray[y * w + x - 1] + gray[y * w + x + 1] - 4 * c;
+          sum += lap;
+          sumSq += lap * lap;
+          cnt++;
+        }
+      }
+      const mean = sum / Math.max(cnt, 1);
+      return (sumSq / Math.max(cnt, 1)) - mean * mean;
+    }
+
+    function render360() {
+      const blurPx = parseInt(document.getElementById("blur-slider").value, 10) || 0;
+      const maskPct = parseInt(document.getElementById("mask-slider").value, 10) || 0;
+      const minLap = parseInt(document.getElementById("min-slider").value, 10) || 120;
+
+      document.getElementById("blur-lbl").textContent = blurPx + " px";
+      document.getElementById("mask-lbl").textContent = maskPct + "%";
+      document.getElementById("min-lbl").textContent = minLap;
+
+      const c = document.getElementById("c360");
+      const ctx = c.getContext("2d");
+      const w = c.width, h = c.height;
+
+      const tmp = document.createElement("canvas");
+      tmp.width = w; tmp.height = h;
+      const tctx = tmp.getContext("2d");
+      tctx.filter = blurPx > 0 ? `blur(${blurPx}px)` : "none";
+      if (USER_IMG) tctx.drawImage(USER_IMG, 0, 0, w, h);
+      else drawSteelStructure360(tctx, w, h);
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(tmp, 0, 0);
+
+      const maskH = Math.round(h * (maskPct / 100));
+      const usefulH = Math.max(40, h - maskH);
+      const score = computeLaplacianVariance(ctx, w, usefulH);
+
+      if (maskH > 0) {
+        ctx.fillStyle = "rgba(10, 10, 10, 0.86)";
+        ctx.fillRect(0, h - maskH, w, maskH);
+        ctx.strokeStyle = "#e13b47"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, h - maskH); ctx.lineTo(w, h - maskH); ctx.stroke();
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 12px Inter, sans-serif";
+        ctx.fillText(`MÁSCARA NADIR (${maskPct}% INFERIOR OCULTO NO REALITYSCAN)`, 16, h - maskH + 22);
+      }
+
+      const ok = score >= minLap;
+      document.getElementById("lap-score").textContent = score.toFixed(1);
+      document.getElementById("frame-status").textContent = ok ? "APROVADO (NÍTIDO)" : "REJEITADO (MOTION BLUR)";
+      document.getElementById("frame-status").className = "badge " + (ok ? "ok" : "rej");
+      document.getElementById("mask-geom").textContent = maskPct > 0 ? `Faixa inferior ${maskPct}% oculta (${5760}×${Math.round(2880 * maskPct / 100)} px @ 5.7K)` : "Sem máscara nadir aplicada";
+    }
+
+    function downloadMaskPng() {
+      const maskPct = parseInt(document.getElementById("mask-slider").value, 10) || 18;
+      const mc = document.createElement("canvas");
+      mc.width = 2880; mc.height = 1440; // Clean 2:1 high-res mask
+      const mctx = mc.getContext("2d");
+      mctx.fillStyle = "#ffffff";
+      mctx.fillRect(0, 0, mc.width, mc.height);
+      const mh = Math.round(mc.height * (maskPct / 100));
+      if (mh > 0) {
+        mctx.fillStyle = "#000000";
+        mctx.fillRect(0, mc.height - mh, mc.width, mh);
+      }
+      const a = document.createElement("a");
+      a.href = mc.toDataURL("image/png");
+      a.download = "mascara_operador.png";
+      a.click();
+    }
+
+    function calcMission() {
+      const alt = parseFloat(document.getElementById("c-alt").value) || 18;
+      const [rw, rh] = document.getElementById("c-res").value.split("x").map(Number);
+      const dur = parseFloat(document.getElementById("c-dur").value) || 15;
+      const intv = parseFloat(document.getElementById("c-int").value) || 2.0;
+
+      // Typical 1/1.3" drone sensor (~24mm eq, 4000px width)
+      const gsdMm = (alt * 6.3) / (6.7 * 4.0); // approx mm/px
+      const keyframes = Math.ceil((dur * 60) / intv);
+      const frameMb = rw === 7680 ? 9.5 : 5.4;
+      const totalGb = ((keyframes * frameMb) / 1024);
+
+      document.getElementById("mission-out").innerHTML = `
+        <div class="kpi-card accent tabular" style="margin:0">
+          <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:var(--muted)">GSD Aéreo Estimado</div>
+          <div style="font-size:1.5rem;font-weight:900;margin-top:4px">${gsdMm.toFixed(1)} mm/px</div>
+          <div style="font-size:0.75rem;color:var(--muted)">Distância ${alt} m (Drone 1/1.3")</div>
+        </div>
+        <div class="kpi-card tabular" style="margin:0">
+          <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:var(--muted)">Keyframes 360° Extraídos</div>
+          <div style="font-size:1.5rem;font-weight:900;margin-top:4px">${keyframes} frames</div>
+          <div style="font-size:0.75rem;color:var(--muted)">1 frame mais nítido a cada ${intv.toFixed(1)} s</div>
+        </div>
+        <div class="kpi-card tabular" style="margin:0">
+          <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:var(--muted)">Espaço Dataset JPG (${rw}×${rh})</div>
+          <div style="font-size:1.5rem;font-weight:900;margin-top:4px">${totalGb.toFixed(2)} GB</div>
+          <div style="font-size:0.75rem;color:var(--muted)">Sem o vídeo bruto de caminhada</div>
+        </div>
+        <div class="kpi-card tabular" style="margin:0">
+          <div style="font-size:0.68rem;font-weight:800;text-transform:uppercase;color:var(--muted)">Passo Médio Caminhada (1,0 m/s)</div>
+          <div style="font-size:1.5rem;font-weight:900;margin-top:4px">${(intv * 1.0).toFixed(1)} m</div>
+          <div style="font-size:0.75rem;color:var(--muted)">Baseline ideal: 1,5 m – 2,5 m</div>
+        </div>
+      `;
+    }
+
+    function toggleChk(i) {
+      if (CHK_STATE.includes(i)) CHK_STATE = CHK_STATE.filter(x => x !== i);
+      else CHK_STATE.push(i);
+      localStorage.setItem("rc360_chk", JSON.stringify(CHK_STATE));
+      renderChecklist();
+    }
+
+    function renderChecklist() {
+      document.getElementById("chk-prog").textContent = `${CHK_STATE.length} / ${CHECKS.length} CONCLUÍDOS`;
+      document.getElementById("chk-list").innerHTML = CHECKS.map((c, i) => {
+        const done = CHK_STATE.includes(i);
+        return `
+          <div class="chk-row" onclick="toggleChk(${i})">
+            <input type="checkbox" ${done ? "checked" : ""} style="margin-top:3px;accent-color:var(--crimson)" />
+            <span style="${done ? 'text-decoration:line-through;color:var(--muted)' : 'font-weight:600'}">${c}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    render360();
+    calcMission();
+    renderChecklist();
+  </script>
+</body>
+</html>
